@@ -1,3 +1,7 @@
+* FEATURE: Publications files signed with SLH-DSA (SPHINCS+), RSA-PSS or Ed25519 can be verified, if supported by OpenSSL.
+* IMPROVEMENT: PKI signature of the publications file is verified using OpenSSL CMS functions. OpenSSL must be built with CMS support.
+* BUGFIX: Tests failing due to expired certificates fixed.
+
 Version 3.21
 
 2024-05-17 release(3.21.3087)

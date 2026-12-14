@@ -28,15 +28,6 @@
 
 #include "../src/ksi/impl/publicationsfile_impl.h"
 
-#if KSI_PKI_TRUSTSTORE_IMPL == KSI_IMPL_OPENSSL
-#  include <openssl/opensslv.h>
-#  include <openssl/opensslconf.h>
-/* SLH-DSA (SPHINCS+) is available since OpenSSL 3.5. */
-#  if OPENSSL_VERSION_NUMBER >= 0x30500000L && !defined(OPENSSL_NO_SLH_DSA)
-#    define TEST_SLH_DSA
-#  endif
-#endif
-
 extern KSI_CTX *ctx;
 
 #define TEST_PUBLICATIONS_FILE "resource/tlv/publications.tlv"
@@ -331,7 +322,7 @@ static void testVerifyPublicationsFileWithoutSigner(CuTest *tc) {
 	KSI_CTX_free(ctx);
 }
 
-#ifdef TEST_SLH_DSA
+#if KSI_PKI_TRUSTSTORE_IMPL == KSI_IMPL_OPENSSL && defined(HAVE_SLH_DSA)
 /* SLH-DSA (FIPS 205) was formerly known as SPHINCS+. */
 static void testVerifyPublicationsFileSlhDsaSha2(CuTest *tc) {
 	verifyCmsPublicationsFile(tc, "resource/tlv/slh-dsa/sha2-128s-pubfile.bin",
@@ -1159,7 +1150,7 @@ CuSuite* KSITest_Publicationsfile_getSuite(void) {
 	SUITE_ADD_TEST(suite, testVerifyPublicationsFileRsaPss);
 	SUITE_ADD_TEST(suite, testVerifyPublicationsFileWithoutSigner);
 #endif
-#ifdef TEST_SLH_DSA
+#if KSI_PKI_TRUSTSTORE_IMPL == KSI_IMPL_OPENSSL && defined(HAVE_SLH_DSA)
 	SUITE_ADD_TEST(suite, testVerifyPublicationsFileSlhDsaSha2);
 	SUITE_ADD_TEST(suite, testVerifyPublicationsFileSlhDsaShake);
 #endif
