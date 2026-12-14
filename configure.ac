@@ -120,6 +120,23 @@ fi
 
 AC_CHECK_LIB([crypto], [SHA256_Init], [], [AC_MSG_FAILURE([Could not find OpenSSL 0.9.8+ libraries.])])
 
+# Needed for verifying the PKI signature of the publications file.
+AC_CHECK_FUNC([CMS_verify], [], [AC_MSG_FAILURE([OpenSSL must be built with CMS support.])])
+
+# SLH-DSA (SPHINCS+) is supported since OpenSSL 3.5. This is optional, as the
+# signature algorithms are provided by OpenSSL at run time.
+AC_MSG_CHECKING([if OpenSSL supports SLH-DSA (SPHINCS+)])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <openssl/opensslv.h>
+#include <openssl/opensslconf.h>
+#if OPENSSL_VERSION_NUMBER < 0x30500000L || defined(OPENSSL_NO_SLH_DSA)
+#  error SLH-DSA is not supported
+#endif
+]], [])],
+	[AC_MSG_RESULT([yes])
+	AC_DEFINE([HAVE_SLH_DSA], [1], [Define to 1 if OpenSSL supports SLH-DSA (SPHINCS+).])],
+	[AC_MSG_RESULT([no])])
+
 AC_MSG_CHECKING([if compile with SM3 hash algorithm])
 
 AC_ARG_WITH(sm3-hash-algorithm,
